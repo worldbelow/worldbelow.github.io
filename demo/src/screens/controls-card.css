@@ -1,0 +1,43 @@
+/* The controls card, over the VS screen. Its key caps come from settings.css. */
+#controls-card {
+  --gold: #ffdaac; --brass-hi: #d89452; --display: "Cinzel", Georgia, serif;
+  z-index: 5; background: #07040dd9; cursor: pointer;
+}
+#controls-card .screen-frame { display: grid; place-items: center; outline: none; color: #decbb9; }
+#controls-card .cc-box {
+  max-width: 90cqw; padding: 2cqw 2.6cqw; border: 1px solid #f1ae626b;
+  background: linear-gradient(110deg, #1b1020, #100b18);
+}
+#controls-card h2 { display: block; text-align: center; font: 700 2.2cqw/1 var(--display); letter-spacing: .12em; text-transform: uppercase; color: #ffda96; }
+#controls-card .cc-players { display: flex; gap: 4cqw; margin-top: 1.4cqw; }
+#controls-card .cc-player { min-width: 33cqw; }
+#controls-card h3 { margin: 0 0 .4cqw; font: 700 1.3cqw/1.2 var(--display); color: var(--gold); }
+#controls-card .cc-move { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; padding: .5cqw 0; border-bottom: 1px solid #3a2c36; }
+#controls-card .name { font: 700 1.15cqw/1.2 var(--display); }
+#controls-card .cc-try { margin-top: 1cqw; padding: .7cqw 1cqw; border-left: 2px solid var(--brass-hi); background: #6a351738; }
+#controls-card .cc-try .cc-move { border: 0; padding-bottom: 0; }
+#controls-card .cc-label { font: 700 .95cqw/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--brass-hi); }
+#controls-card :is(.cc-note, .cc-more) { display: block; margin-top: .9cqw; text-align: center; font: 500 1.1cqw/1.3 "Barlow", "Segoe UI", system-ui, sans-serif; color: #c4b2bf; }
+#controls-card .cc-more { margin-top: .2cqw; }
+#controls-card .cc-go { display: block; margin: 1.2cqw auto 0; padding: .7cqw 3cqw; border: 1px solid #dfa467; background: #6a3517; color: #fff0d4; font: 700 1.3cqw/1 var(--display); letter-spacing: .1em; text-transform: uppercase; }
+#controls-card .cc-go:hover { background: #8a4a20; }
+
+/* On a phone: between the pad and Enter, which stands in for the button. */
+body.touch #controls-card .cc-go { display: none; }
+body.touch #controls-card .cc-box { max-width: none; width: 400px; box-sizing: border-box; padding: 14px 18px; }
+body.touch #controls-card h2 { font-size: 16px; }
+body.touch #controls-card .cc-players { margin-top: 8px; }
+body.touch #controls-card .cc-player { flex: 1; min-width: 0; }
+body.touch #controls-card h3 { margin-bottom: 2px; font-size: 13px; }
+body.touch #controls-card .cc-move { padding: 3px 0; }
+body.touch #controls-card .name { font-size: 12px; }
+body.touch #controls-card .cc-label { font-size: 10px; }
+body.touch #controls-card .cc-try { margin-top: 8px; padding: 6px 10px; }
+body.touch #controls-card :is(.cc-note, .cc-more) { margin-top: 6px; font-size: 12px; }
+body.touch #controls-card .cc-more { margin-top: 0; }
+@media (orientation: portrait) {
+  body.touch #controls-card { align-items: flex-start; padding-top: 0; }
+  body.touch #controls-card .screen-frame { width: 100vw; aspect-ratio: auto; height: 100dvh; align-items: start; padding-top: clamp(12px, (100dvh - 600px) / 2, 64px); }
+  body.touch #controls-card .cc-box { width: calc(100vw - 24px); }
+  body.touch #controls-card .cc-move { padding: 6px 0; }
+}

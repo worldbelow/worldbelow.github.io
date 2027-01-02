@@ -1,0 +1,164 @@
+/* Settings shares the title rail over the sanctuary or the paused match. */
+#settings-screen {
+  --brass-hi: #d89452; --gold: #ffdaac; --parchment: #decbb9;
+  --line: #3a2c36;
+  --body: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --display: "Cinzel", Georgia, serif;
+  z-index: 5; background: transparent; color: var(--parchment);
+}
+/* screens.css unsets p, h1, h2, section and nav inside a screen layer. */
+#settings-screen :is(h1, h2, p) { display: block; }
+#settings-screen .screen-frame { outline: none; color: var(--parchment); font: 700 16px var(--display); }
+/* Over a fight the paused canvas shows through, blurred and dimmed. */
+#settings-screen .screen-frame[data-context="fight"] { backdrop-filter: blur(3px) saturate(.8) brightness(.62); }
+#settings-screen .panel { border-radius: 0; }
+/* Over a fight the backdrop is empty: the canvas behind shows through. */
+#settings-screen .backdrop { position: absolute; inset: 0; z-index: -2; transform: scale(1.03); }
+
+#settings-screen .screen-frame::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, #090711eb 0%, #090711c4 27%, #0907116e 55%, #09071147 100%),
+              radial-gradient(ellipse 60% 70% at 70% 50%, transparent, #0907119e); }
+
+#settings-screen [data-context="title"] .backdrop {
+  background: url("../../site/art/sanctuary.webp") 55% center / cover;
+  filter: blur(.2cqw) brightness(.65);
+}
+#settings-screen .head { position: absolute; top: 13cqw; left: 6cqw; }
+#settings-screen .head h1 {
+  font: 700 3.4cqw/1 var(--display); letter-spacing: .14em; text-transform: uppercase;
+  color: #ffda96; text-shadow: 0 .2cqw .6cqw #08000e;
+}
+#settings-screen .carousel {
+  --menu-width: 23cqw;
+  position: absolute; top: 23cqw; left: 6cqw;
+}
+#settings-screen [data-focus="panel"] .menu { opacity: .7; }
+
+#settings-screen .panel {
+  position: absolute; top: 8cqw; left: 31cqw; right: 6cqw; bottom: 8cqw;
+  display: flex; flex-direction: column; padding: 2cqw;
+  background: linear-gradient(110deg, #150d1aed, #100b18c9);
+  border-left: 1px solid #f1ae626b;
+}
+#settings-screen [data-focus="panel"] .panel { border-color: #ffda96; }
+
+#settings-screen .panel:has(.tabs[hidden]) {
+  height: fit-content; max-height: calc(100% - 16cqw); margin-block: auto;
+}
+#settings-screen .panel:has(.tabs[hidden]) .body { flex: 0 1 auto; }
+#settings-screen .opt:last-child { border-bottom: none; }
+
+/* Front-facing head from the roster art, top-right corner, no frame: it fades out above the move list. */
+#settings-screen .portrait { position: absolute; top: .4cqw; right: 1.4cqw; height: 9cqw; width: auto;
+  pointer-events: none; z-index: 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 98%); mask-image: linear-gradient(180deg, #000 70%, transparent 98%); }
+
+#settings-screen .portrait[hidden] { display: none; }
+
+#settings-screen .panel > :not(.portrait) { position: relative; z-index: 1; }
+
+#settings-screen .panel h2 { margin: 0; color: var(--gold); font: 700 2.1cqw/1.1 var(--display); text-transform: uppercase; letter-spacing: .08cqw; }
+
+
+#settings-screen .tabs { display: flex; gap: .6cqw; margin: 1.1cqw 0 .3cqw; }
+
+#settings-screen .tab {
+  padding: .55cqw 1.25cqw; font-size: 1.05cqw; letter-spacing: .14em; text-transform: uppercase;
+  color: #d5c1b9; border-bottom: 1px solid transparent;
+}
+#settings-screen .tab[aria-selected="true"] { color: #ffda96; border-color: currentColor; }
+#settings-screen .tab:hover { background: transparent; color: #fff0dc; }
+
+#settings-screen .body { flex: 1; min-height: 0; overflow-y: auto; margin-top: .8cqw; padding-right: .8cqw;
+  scrollbar-width: thin; scrollbar-color: #735539 transparent; }
+
+
+/* ---------- Move rows ---------- */
+#settings-screen .group-head { margin: 1.1cqw 0 .2cqw; color: #c79773; font-size: .85cqw; letter-spacing: .18em; text-transform: uppercase;
+  display: flex; align-items: center; gap: .8cqw; }
+
+#settings-screen .group-head:first-child { margin-top: .2cqw; }
+
+#settings-screen .group-head::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #73553980, transparent); }
+
+#settings-screen .move { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .2cqw 1.6cqw;
+  padding: .62cqw .8cqw; border-bottom: 1px solid var(--line); }
+
+#settings-screen .move[data-focus] { background: linear-gradient(90deg, #412321b0, transparent); box-shadow: inset .19cqw 0 var(--brass-hi); }
+
+#settings-screen .move .name { font-size: 1.22cqw; color: #f0dfca; letter-spacing: .03cqw; }
+
+#settings-screen .move .note { grid-column: 1 / -1; font: 400 .98cqw/1.35 var(--body); color: #b3a2b1; }
+
+:is(#settings-screen, #controls-card) .input { display: flex; align-items: center; justify-content: flex-end; gap: .38cqw; flex-wrap: wrap; }
+
+:is(#settings-screen, #controls-card) .sep { color: #a58b7c; font-size: 1.15cqw; }
+
+#settings-screen .then { color: var(--brass-hi); font-size: 1.05cqw; margin: 0 .25cqw; }
+
+#settings-screen .tag { margin-right: .5cqw; padding: .18cqw .5cqw; border: 1px solid #a4775399; color: #d7ad83;
+  font-size: .72cqw; letter-spacing: .16em; text-transform: uppercase; }
+
+
+/* Keycaps: keyboard keys are square brass plates; controller buttons are round. */
+:is(#settings-screen, #controls-card) .cap { display: inline-grid; place-items: center; min-width: 1.95cqw; height: 1.95cqw; padding: 0 .45cqw;
+  font: 700 1cqw/1 var(--display); color: var(--gold); background: linear-gradient(#251a28, #170f1a);
+  border: 1px solid #9c776b; border-bottom-width: .2cqw; border-bottom-color: #5d4536; }
+
+:is(#settings-screen, #controls-card) .cap.wide { padding: 0 .7cqw; font-size: .88cqw; letter-spacing: .06em; }
+
+:is(#settings-screen, #controls-card) .cap.dir { color: #f2e4d2; }
+
+:is(#settings-screen, #controls-card) .cap.face { min-width: 2cqw; width: 2cqw; padding: 0; border-radius: 50%; border: .14cqw solid var(--c); color: var(--c);
+  background: radial-gradient(circle at 35% 30%, #2b2330, #120d16); }
+
+:is(#settings-screen, #controls-card) .cap.face[data-b="Y"] { --c: #e6c454; }
+ :is(#settings-screen, #controls-card) .cap.face[data-b="B"] { --c: #e0614f; }
+
+:is(#settings-screen, #controls-card) .cap.face[data-b="X"] { --c: #5a9be0; }
+ :is(#settings-screen, #controls-card) .cap.face[data-b="A"] { --c: #6cc463; }
+
+:is(#settings-screen, #controls-card) .cap.shoulder { border-radius: .5cqw .5cqw .2cqw .2cqw; font-size: .82cqw; min-width: 2.6cqw; }
+
+:is(#settings-screen, #controls-card) .cap.pad-dir { border-radius: .3cqw; background: linear-gradient(#2a2230, #18111c); }
+
+
+#settings-screen .footer-note { margin: 1cqw 0 .2cqw; font: 400 .98cqw/1.4 var(--body); color: #a99aa8; }
+
+#settings-screen .facing { margin-top: .9cqw; font: 500 .92cqw/1.3 var(--body); color: #9e8f9d; }
+
+#settings-screen .facing b { color: #d7ad83; font-weight: 600; }
+
+
+/* ---------- Option rows ---------- */
+#settings-screen .opt { display: grid; grid-template-columns: 1fr 22cqw; align-items: center; gap: 1cqw;
+  padding: .8cqw .8cqw; border-bottom: 1px solid var(--line); cursor: pointer; }
+
+#settings-screen .opt[data-focus] { background: linear-gradient(90deg, #412321b0, transparent); box-shadow: inset .19cqw 0 var(--brass-hi); }
+
+#settings-screen .opt .name { font-size: 1.3cqw; color: #f0dfca; }
+
+#settings-screen .opt .help { grid-column: 1 / -1; font: 400 .95cqw/1.35 var(--body); color: #a99aa8; margin-top: -.2cqw; }
+
+#settings-screen .value { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .8cqw; }
+
+#settings-screen .value .arrow { color: #8f6d55; font-size: 1.1cqw; }
+
+#settings-screen .opt[data-focus] .value .arrow { color: var(--brass-hi); }
+
+#settings-screen .value .text { text-align: center; font-size: 1.25cqw; color: var(--gold); letter-spacing: .06em; text-transform: uppercase; }
+
+#settings-screen .meter { display: grid; grid-template-columns: repeat(10, 1fr); gap: .22cqw; height: 1.1cqw; }
+
+#settings-screen .meter i { background: #2a1f2b; border: 1px solid #4b3a40; }
+
+#settings-screen .meter i.on { background: linear-gradient(#e8a660, #a9683a); border-color: #e8a660; }
+
+#settings-screen .value.meter-row { grid-template-columns: auto 1fr auto 3.6cqw; }
+
+#settings-screen .value .pct { text-align: right; font-size: 1.05cqw; color: var(--gold); }
+
+#settings-screen .action { justify-self: stretch; text-align: center; padding: .5cqw 1cqw; border: 1px solid #a47753; color: var(--gold);
+  font-size: 1.05cqw; letter-spacing: .14em; text-transform: uppercase; background: #1a1220; }
+
+#settings-screen .opt[data-focus] .action { background: var(--brass-hi); color: #2a1408; border-color: var(--brass-hi); }

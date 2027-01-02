@@ -1,0 +1,23 @@
+/* Leave the paused match visible behind the title menu. */
+#panel-menu { z-index: 5; background: transparent; }
+#panel-menu .screen-frame { backdrop-filter: blur(.3cqw) saturate(.7) brightness(.58); }
+#panel-menu .screen-frame::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(ellipse at center, #10051bc9, #09031088);
+}
+#panel-menu .pause-sparks {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  opacity: .3; pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #panel-menu .pause-sparks { display: none; }
+}
+#panel-menu h2 {
+  position: absolute; top: 13cqw; width: 100%; text-align: center;
+  font-size: 3.4cqw; letter-spacing: .2em; text-indent: .2em; text-transform: uppercase;
+  color: #ffda96; text-shadow: 0 .2cqw .6cqw #08000e;
+}
+#panel-menu .pause-menu {
+  --menu-width: 31cqw;
+  position: absolute; top: 23cqw; left: 42cqw;
+}

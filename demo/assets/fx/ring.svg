@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-128 -128 256 256">
+  <defs>
+    <radialGradient id="wave">
+      <stop offset="0.55" stop-color="#ff7a18" stop-opacity="0"/>
+      <stop offset="0.78" stop-color="#ffb347" stop-opacity="0.65"/>
+      <stop offset="0.88" stop-color="#fff1c0" stop-opacity="0.95"/>
+      <stop offset="0.95" stop-color="#ff8a24" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#b8300a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle r="128" fill="url(#wave)"/>
+</svg>

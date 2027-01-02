@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>World Below</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Saira+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/screens/screens.css?v=df02f4351a">
+<link rel="stylesheet" href="src/screens/settings.css?v=3cf50edf9b">
+<link rel="stylesheet" href="src/screens/pause.css?v=f124ce9814">
+<link rel="stylesheet" href="src/screens/controls-card.css?v=5df160ba7f">
+<link rel="stylesheet" href="src/screens/touch.css?v=29dbca60f4">
+<style>
+/* Layout idea: the arcade screen is the page; modes sit above it like a cabinet marquee, settings and the move list below like an instruction card. Single dark theme by choice. */
+:root {
+  color-scheme: dark;
+  --night: #100c1a;
+  --panel: #1a1426;
+  --line: #33293f;
+  --text: #ece4f2;
+  --muted: #a99db8;
+  --ember: #f2a33a;
+  --tide: #38b6c9;
+  --font-display: "Saira Condensed", Impact, "Arial Narrow", sans-serif;
+  --font-body: "Barlow", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+html, body { height: 100%; }
+body { background: #000; color: var(--text); font: 400 16px/1.5 var(--font-body); overflow: hidden; }
+button {
+  font: 600 15px/1 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  padding: 10px 14px; cursor: pointer;
+}
+button:hover { background: #251c34; }
+button[aria-pressed="true"] { background: var(--ember); color: #1a1006; }
+button:focus-visible, canvas:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--tide); outline-offset: 2px; }
+.screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #000; }
+canvas { display: block; width: min(100vw, 100vh * 16 / 9); height: auto; aspect-ratio: 16 / 9; }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+h2 { font: 700 20px/1.1 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 12px; }
+kbd {
+  display: inline-block; min-width: 24px; padding: 1px 6px; text-align: center;
+  font: 600 13px/1.5 var(--font-body); color: var(--text);
+  background: #2a2137; border: 1px solid #45385a; border-bottom-width: 2px; border-radius: 4px;
+}
+</style>
+</head>
+<body>
+<div class="screen">
+    <canvas id="game" width="960" height="540" tabindex="0" aria-label="Fighting game screen"></canvas>
+  </div>
+
+  <canvas id="mode-smoke" aria-hidden="true" hidden></canvas>
+  <div class="screen-layer" id="title-screen" hidden>
+    <div class="screen-frame" aria-label="World Below title screen">
+      <canvas class="sanctuary" width="1859" height="846" aria-hidden="true"></canvas>
+      <img hidden class="hall" src="site/art/sanctuary.webp" alt="">
+      <img hidden class="keeper" src="site/art/keeper.webp" alt="">
+      <h1><img src="site/art/wordmark-gothic.webp" alt="World Below"></h1>
+      <div class="actions">
+        <nav class="menu-view" aria-label="Title menu">
+          <div class="menu">
+            <button type="button" data-action="story">Story Mode</button>
+            <button type="button" class="active" data-action="solo">1 Player</button>
+            <button type="button" data-action="versus">2 Players</button>
+            <button type="button" data-action="training">Training</button>
+            <button type="button" data-action="soon" data-description="Revisit illustrated scenes, read full backstories, and view Orb endings after completing each fighter’s campaign.">Archive</button>
+            <button type="button" data-action="settings">Settings</button>
+          </div>
+        </nav>
+        <section class="mode-panel" aria-labelledby="mode-title" hidden>
+          <p class="panel-label">Mode preview</p>
+          <h2 id="mode-title"></h2>
+          <p class="mode-description"></p>
+          <button class="mode-back" type="button">Back</button>
+        </section>
+      </div>
+      <p class="edition" hidden></p>
+      <div class="badge" aria-hidden="true"><div class="badge-art"></div></div>
+    </div>
+  </div>
+
+  <div class="screen-layer" id="select-screen" hidden>
+    <div class="screen-frame" tabindex="-1" aria-label="Fighter selection">
+      <img hidden src="art/selection-preview/sanctuary.webp" alt="">
+      <canvas id="hall" width="1600" height="900" aria-hidden="true"></canvas>
+      <div id="roster" role="group" aria-label="Fighter roster"></div>
+      <button type="button" class="fighter" aria-live="polite">
+        <canvas width="432" height="780" aria-hidden="true"></canvas><small></small><strong></strong>
+      </button>
+      <button type="button" class="fighter" aria-live="polite">
+        <canvas width="432" height="780" aria-hidden="true"></canvas><small></small><strong></strong>
+      </button>
+      <button type="button" class="costume p1" aria-keyshortcuts="Q" hidden><kbd>Q</kbd><span></span></button>
+      <button type="button" class="costume p2" aria-keyshortcuts="O" hidden><kbd>O</kbd><span></span></button>
+      <button type="button" id="select-confirm" disabled>Fight</button>
+      <canvas id="embers" width="1600" height="900" aria-hidden="true"></canvas>
+    </div>
+  </div>
+
+  <div class="screen-layer" id="vs-screen" hidden>
+    <div class="screen-frame" tabindex="-1" aria-label="Matchup and stage">
+      <div class="vs-backdrop p1" aria-hidden="true"><img alt="" fetchpriority="high" hidden></div>
+      <div class="vs-backdrop p2" aria-hidden="true"><img alt="" fetchpriority="high" hidden></div>
+      <canvas class="vs-seam" aria-hidden="true" width="1600" height="900"></canvas>
+      <div class="vs-side p1"><img alt="" fetchpriority="high"></div>
+      <div class="vs-side p2"><img alt="" fetchpriority="high"></div>
+      <span class="vs-name p1"></span>
+      <span class="vs-name p2"></span>
+      <svg class="vs-mark" viewBox="0 0 220 174" role="img" aria-label="Versus">
+        <defs>
+          <linearGradient id="vs-metal" x1=".2" x2=".4" y2="1">
+            <stop stop-color="#ffedb6"/><stop offset=".19" stop-color="#ba7336"/><stop offset=".34" stop-color="#fff4c8"/><stop offset=".59" stop-color="#c78a49"/><stop offset=".75" stop-color="#78401e"/><stop offset="1" stop-color="#ffdb84"/>
+          </linearGradient>
+          <linearGradient id="vs-edge" x2=".6" y2=".9">
+            <stop stop-color="#ffeca9"/><stop offset=".45" stop-color="#a25427"/><stop offset=".7" stop-color="#ffe995"/><stop offset="1" stop-color="#8a532e"/>
+          </linearGradient>
+          <path id="vs-v" d="M3 29 L79 29 67 35 55 37 91 116 146 5 131 53 83 161 28 43Z"/>
+          <path id="vs-s" d="M201 35L194 74 184 54Q171 40 149 52C115 76 208 72 192 119Q179 153 123 135L98 147 119 106Q132 137 161 122C197 99 109 104 123 61Q133 32 177 41L188 44Z"/>
+        </defs>
+        <g stroke="#2b1009" stroke-width="5" fill="#582614" transform="translate(0 4)"><use href="#vs-v"/><use href="#vs-s"/></g>
+        <g fill="url(#vs-metal)" stroke="url(#vs-edge)" stroke-width="2"><use href="#vs-v"/><use href="#vs-s"/></g>
+        <path fill="#5c2a13" d="M5 30L42 38 83 159 28 43ZM90 119L145 8 84 146Z"/>
+        <path fill="#fff5c4" d="M4 29H78L58 33 42 38ZM42 38L91 139 55 37 66 34ZM146 5L127 58 110 81Z"/>
+        <path d="M126 70Q131 41 168 43L189 47 200 36M140 73C155 84 200 86 190 118M116 135L120 109Q129 128 150 127" fill="none" stroke="#ffebaa" stroke-width="2"/>
+        <path fill="#632811" d="M127 57C110 95 192 82 184 119Q180 132 151 134Q189 111 150 100Q115 88 127 57M199 39L193 70 188 51Z"/>
+        <path fill="url(#vs-metal)" d="M97 32L106 44 97 56 88 44Z"/>
+      </svg>
+      <div class="vs-stage">
+        <button type="button" class="vs-go" disabled aria-label="Start fight">
+          <canvas class="vs-preview" width="640" height="360" aria-hidden="true"></canvas>
+          <svg viewBox="0 0 640 360" aria-hidden="true">
+            <defs>
+              <linearGradient id="vs-stone" x2="0" y2="1"><stop stop-color="#503242"/><stop offset=".4" stop-color="#251928"/><stop offset="1" stop-color="#08050f" stop-opacity="0"/></linearGradient>
+              <linearGradient id="vs-trim" x2="0" y2="1"><stop stop-color="#dfa467"/><stop offset=".3" stop-color="#814621"/><stop offset="1" stop-color="#441e0a" stop-opacity="0"/></linearGradient>
+            </defs>
+            <path fill="url(#vs-stone)" d="M0 317A320 288 0 0 1 640 317H615A295 266 0 0 0 25 317Z"/>
+            <path d="M7 317A313 281 0 0 1 633 317M23 317A297 268 0 0 1 617 317" stroke="url(#vs-trim)" fill="none" stroke-width="3"/>
+            <g stroke="#100913" stroke-width="4">
+              <path opacity="0.89" d="M371.6 53.8L375.2 35.1M268.4 53.8L264.8 35.1"/>
+              <path opacity="0.78" d="M421.6 65.8L428.8 48.1M218.4 65.8L211.2 48.1"/>
+              <path opacity="0.67" d="M468.5 85.5L479.0 69.1M171.5 85.5L161.0 69.1"/>
+              <path opacity="0.56" d="M510.9 112.2L524.4 97.8M129.1 112.2L115.6 97.8"/>
+              <path opacity="0.44" d="M547.5 145.2L563.6 133.0M92.5 145.2L76.4 133.0"/>
+              <path opacity="0.33" d="M577.2 183.3L595.4 173.9M62.8 183.3L44.6 173.9"/>
+              <path opacity="0.22" d="M599.1 225.6L618.8 219.1M40.9 225.6L21.2 219.1"/>
+              <path opacity="0.11" d="M612.5 270.6L633.2 267.3M27.5 270.6L6.8 267.3"/>
+            </g>
+            <path fill="#391f19" stroke="url(#vs-metal)" stroke-width="3" d="M289 23L320 10 351 23 338 54 320 74 302 54Z"/>
+            <path fill="url(#vs-metal)" d="M320 17L334 38 320 61 306 38Z"/>
+            <path fill="#ffdf92" d="M320 17L320 42 306 38Z"/>
+          </svg>
+        </button>
+        <span class="vs-status" role="status"></span>
+        <button type="button" class="vs-retry" hidden>Try again</button>
+        <div class="vs-picker">
+          <button type="button" class="vs-prev" aria-label="Previous stage"></button>
+          <span class="vs-stage-name" aria-live="polite"></span>
+          <button type="button" class="vs-next" aria-label="Next stage"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen-layer" id="result-screen" hidden>
+    <div class="screen-frame">
+      <nav class="result-row" aria-label="After the match">
+        <button type="button" class="rs-rematch">Rematch</button>
+        <button type="button" class="rs-select">Change fighter</button>
+        <a class="rs-follow" target="_blank" rel="noopener">Follow the game</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="screen-layer" id="controls-card" hidden>
+    <div class="screen-frame" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="cc-title" aria-describedby="cc-text">
+      <div class="cc-box" id="cc-text">
+        <h2 id="cc-title">Controls</h2>
+        <div class="cc-players"></div>
+        <p class="cc-note"></p>
+        <p class="cc-more">Every move is listed under Pause → Settings → Moves.</p>
+        <button type="button" class="cc-go">Fight</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen-layer" id="panel-menu" hidden>
+    <div class="screen-frame" role="dialog" aria-modal="true" aria-labelledby="h-menu">
+      <canvas class="pause-sparks" width="1280" height="720" aria-hidden="true"></canvas>
+      <h2 id="h-menu">Paused</h2>
+      <nav class="menu pause-menu" aria-label="Pause menu">
+        <button type="button" data-act="resume">Resume</button>
+        <button type="button" data-act="settings">Settings</button>
+        <button type="button" data-act="select">Character selection</button>
+        <button type="button" data-act="title">Title page</button>
+      </nav>
+      <div class="badge" aria-hidden="true"><div class="badge-art"></div></div>
+    </div>
+  </div>
+
+  <div class="screen-layer" id="settings-screen" hidden>
+    <div class="screen-frame" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="st-title">
+      <div class="backdrop" aria-hidden="true"></div>
+      <header class="head">
+        <h1 id="st-title">Settings</h1>
+      </header>
+      <nav class="carousel" aria-label="Settings categories">
+        <div class="menu st-menu"></div>
+      </nav>
+      <section class="panel" aria-live="polite">
+        <img class="portrait st-portrait" alt="" hidden>
+        <h2 class="st-heading"></h2>
+        <div class="tabs st-tabs" role="tablist" hidden></div>
+        <div class="body st-body"></div>
+      </section>
+    </div>
+  </div>
+<script>window.WB_EDITION = 'demo';</script>
+<!-- game scripts -->
+<script src="src/sprites.js?v=06bfce82d6"></script>
+<script src="src/arenas.js?v=3390f85f02"></script>
+<script src="src/world.js?v=b93dbe5077"></script>
+<script src="src/data/sound-bank.js?v=f39ee8c2ae"></script>
+<script src="src/data/sound-moments.js?v=592e46c58e"></script>
+<script src="src/data/moves.js?v=64deee07ae"></script>
+<script src="src/data/fighters.js?v=bfe3979560"></script>
+<script src="src/data/stages.js?v=eff5193900"></script>
+<script src="src/data/edition.js?v=fdead8da55"></script>
+<script src="src/keyboard.js?v=0fdac4cdb1"></script>
+<script src="src/data/controls.js?v=9d5ceb16ca"></script>
+<script src="src/engine/input.js?v=8a7efb6944"></script>
+<script src="src/gamepad.js?v=b55b93ef59"></script>
+<script src="src/engine/ai.js?v=93356bd62d"></script>
+<script src="src/touch.js?v=497b752bf1"></script>
+<script src="src/engine/traits.js?v=7adde839c2"></script>
+<script src="src/engine/combat.js?v=3c76f3cd51"></script>
+<script src="src/engine/match.js?v=87a64334ee"></script>
+<script src="src/audio.js?v=cc6188ee17"></script>
+<script src="src/render/textures.js?v=3e17ebb8c6"></script>
+<script src="src/render/artSet.js?v=0dfd19d454"></script>
+<script src="src/render/spriteCache.js?v=fa4757c07e"></script>
+<script src="src/render/loadProgress.js?v=873846b58f"></script>
+<script src="src/render/arenaAssets.js?v=56f59097dc"></script>
+<script src="src/render/arenaLayers.js?v=612457ec59"></script>
+<script src="src/render/fighters.js?v=31b035504c"></script>
+<script src="src/render/stage.js?v=64889ecaa0"></script>
+<script src="src/render/victoryCamera.js?v=4e0b7863df"></script>
+<script src="src/render/traitBar.js?v=54e6a378ee"></script>
+<script src="src/render/hud.js?v=941a9eb690"></script>
+<script src="src/render/arghalFx.js?v=4e7168a840"></script>
+<script src="src/render/huiFx.js?v=f849663908"></script>
+<script src="src/render/victoryEndings.js?v=37b7d4140d"></script>
+<script src="src/render/destinyFx.js?v=c1fbbe4ecb"></script>
+<script src="src/render/effects.js?v=9835819bc8"></script>
+<script src="src/render/index.js?v=6194f4ed11"></script>
+<script src="art/selection-preview/roster.js?v=b0f426cd5d"></script>
+<script src="src/screens/lineup.js?v=3791ffc53d"></script>
+<script src="site/keeper-effects.js?v=4d92a82900"></script>
+<script src="site/atlas-smoke.js?v=46200283fd"></script>
+<script src="src/screens/title.js?v=37cfb066cd"></script>
+<script src="art/selection-preview/sanctuary.js?v=e7f42ee29e"></script>
+<script src="art/selection-preview/orb.js?v=7e5b1d990d"></script>
+<script src="src/screens/select.js?v=74599c94ed"></script>
+<script src="src/screens/vs.js?v=52b8ec47aa"></script>
+<script src="src/screens/glyphs.js?v=da4778c959"></script>
+<script src="src/screens/settings.js?v=625761dd90"></script>
+<script src="src/screens/controls-card.js?v=c6ab6efe33"></script>
+<script src="src/screens/result.js?v=4cc68815f8"></script>
+<script src="src/screens/pause.js?v=424bebe989"></script>
+<script src="src/browser.js?v=9c1c833c21"></script>
+<script src="src/game.js?v=774e1c804c"></script>
+<!-- end game scripts -->
+</body>
+</html>

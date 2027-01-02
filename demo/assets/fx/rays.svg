@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-256 -256 512 512">
+  <defs>
+    <radialGradient id="fade">
+      <stop offset="0" stop-color="#fff0c0" stop-opacity="0.95"/>
+      <stop offset="0.35" stop-color="#ffab3a" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#d23a0c" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="beams">
+      <g fill="#fff">
+        <path id="b" d="M0 0 L250 -22 L250 22 Z"/>
+        <use href="#b" transform="rotate(24)"/><use href="#b" transform="rotate(48)"/>
+        <use href="#b" transform="rotate(72)"/><use href="#b" transform="rotate(96)"/>
+        <use href="#b" transform="rotate(120)"/><use href="#b" transform="rotate(144)"/>
+        <use href="#b" transform="rotate(168)"/><use href="#b" transform="rotate(192)"/>
+        <use href="#b" transform="rotate(216)"/><use href="#b" transform="rotate(240)"/>
+        <use href="#b" transform="rotate(264)"/><use href="#b" transform="rotate(288)"/>
+        <use href="#b" transform="rotate(312)"/><use href="#b" transform="rotate(336)"/>
+      </g>
+    </mask>
+  </defs>
+  <circle r="256" fill="url(#fade)" mask="url(#beams)"/>
+  <circle r="90" fill="url(#fade)" opacity="0.6"/>
+</svg>
